@@ -1,0 +1,33 @@
+{
+  "build": "8a4ced4578238fcc62ae5ee72db535ffa48f2d02619be203f1fbb18f6999cbab",
+  "timestamp": "2026-12-20T19:02:20.721296+00:00",
+  "outage": "unavailable_verifier",
+  "timeout": "deadline_exceeded",
+  "elapsed_to_timeout_s": 3.009,
+  "alert": {
+    "started": "2026-12-20T19:02:20.679273+00:00",
+    "month": "2026-12",
+    "valid": 100,
+    "completed": 98,
+    "timeouts": 1,
+    "failures": 2,
+    "availability": 0.98,
+    "window_valid": 100,
+    "window_failures": 2,
+    "alert": true
+  },
+  "disabled": "manual_review_required",
+  "verdicts": [
+    "supported",
+    "contradicted",
+    "supported"
+  ],
+  "sequences": [
+    1,
+    2,
+    3
+  ],
+  "isolation_after_restore": "other workspace denied check and decision, original workspace allowed",
+  "expired_test_decisions": 100,
+  "alert_clear_simulated": true
+}

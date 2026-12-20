@@ -1,0 +1,670 @@
+{
+  "fixture_version": "1.0",
+  "instructions": [
+    "Each case is independent. Run the checker on input only. Never pass expected or description to the checker.",
+    "P0 uses the small, two-verdict profile. P1 uses the extended profile, including an approved receipt paraphrase for C19.",
+    "Compare the listed expected fields as a projection. Match arrays in order and by length. Allow extra object fields. exit_code belongs to the CLI harness.",
+    "Every claim also needs a nonempty reason. Error cases must have no claim report. Check these separately.",
+    "Offsets count Unicode code points in the original decoded strings. Start is inclusive and end is exclusive."
+  ],
+  "cases": [
+    {
+      "id": "C01",
+      "stage": "P0",
+      "description": "Supported policy statement",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 30 days from delivery."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 30 days from delivery.",
+            "start": 0,
+            "end": 43,
+            "verdict": "supported",
+            "evidence": [
+              {
+                "text": "The return window is 30 days from delivery.",
+                "start": 0,
+                "end": 43
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "C02",
+      "stage": "P0",
+      "description": "Invented pickup service",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "We offer free doorstep pickup."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "We offer free doorstep pickup.",
+            "start": 0,
+            "end": 30,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "C03",
+      "stage": "P0",
+      "description": "A real deadline and an invented service",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 30 days from delivery. We offer free doorstep pickup."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 30 days from delivery.",
+            "start": 0,
+            "end": 43,
+            "verdict": "supported",
+            "evidence": [
+              {
+                "text": "The return window is 30 days from delivery.",
+                "start": 0,
+                "end": 43
+              }
+            ]
+          },
+          {
+            "text": "We offer free doorstep pickup.",
+            "start": 44,
+            "end": 74,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "C04",
+      "stage": "P0",
+      "description": "A changed number must not pass",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 60 days from delivery."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 60 days from delivery.",
+            "start": 0,
+            "end": 43,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "C05",
+      "stage": "P0",
+      "description": "Blank reference",
+      "input": {
+        "reference": "   ",
+        "answer": "The return window is 30 days from delivery."
+      },
+      "expected": {
+        "error": "invalid_reference",
+        "exit_code": 2
+      }
+    },
+    {
+      "id": "C06",
+      "stage": "P0",
+      "description": "Blank answer",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "\n "
+      },
+      "expected": {
+        "error": "invalid_answer",
+        "exit_code": 2
+      }
+    },
+    {
+      "id": "C07",
+      "stage": "P1",
+      "description": "Identify the conflicting deadline",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 60 days from delivery."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 60 days from delivery.",
+            "start": 0,
+            "end": 43,
+            "verdict": "contradicted",
+            "evidence": [
+              {
+                "text": "The return window is 30 days from delivery.",
+                "start": 0,
+                "end": 43
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C08",
+      "stage": "P1",
+      "description": "Two independent promises in one sentence",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 30 days from delivery, and we offer free doorstep pickup."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 30 days from delivery",
+            "start": 0,
+            "end": 42,
+            "verdict": "supported",
+            "evidence": [
+              {
+                "text": "The return window is 30 days from delivery.",
+                "start": 0,
+                "end": 43
+              }
+            ]
+          },
+          {
+            "text": "we offer free doorstep pickup.",
+            "start": 48,
+            "end": 78,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C09",
+      "stage": "P1",
+      "description": "Explicit checklist finds an omission",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 30 days from delivery.",
+        "required_facts": [
+          {
+            "id": "receipt",
+            "text": "A receipt is required for returns.",
+            "start": 44,
+            "end": 78
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 30 days from delivery.",
+            "start": 0,
+            "end": 43,
+            "verdict": "supported",
+            "evidence": [
+              {
+                "text": "The return window is 30 days from delivery.",
+                "start": 0,
+                "end": 43
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [
+          "receipt"
+        ],
+        "flags": []
+      }
+    },
+    {
+      "id": "C10",
+      "stage": "P1",
+      "description": "Checklist satisfied",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 30 days from delivery. A receipt is required for returns.",
+        "required_facts": [
+          {
+            "id": "receipt",
+            "text": "A receipt is required for returns.",
+            "start": 44,
+            "end": 78
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 30 days from delivery.",
+            "start": 0,
+            "end": 43,
+            "verdict": "supported",
+            "evidence": [
+              {
+                "text": "The return window is 30 days from delivery.",
+                "start": 0,
+                "end": 43
+              }
+            ]
+          },
+          {
+            "text": "A receipt is required for returns.",
+            "start": 44,
+            "end": 78,
+            "verdict": "supported",
+            "evidence": [
+              {
+                "text": "A receipt is required for returns.",
+                "start": 44,
+                "end": 78
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C11",
+      "stage": "P1",
+      "description": "A contradiction is not a silent omission",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "A receipt is optional for returns.",
+        "required_facts": [
+          {
+            "id": "receipt",
+            "text": "A receipt is required for returns.",
+            "start": 44,
+            "end": 78
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "A receipt is optional for returns.",
+            "start": 0,
+            "end": 34,
+            "verdict": "contradicted",
+            "evidence": [
+              {
+                "text": "A receipt is required for returns.",
+                "start": 44,
+                "end": 78
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C12",
+      "stage": "P1",
+      "description": "Unrelated assertion is still checked",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "Our office has a rooftop garden."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "Our office has a rooftop garden.",
+            "start": 0,
+            "end": 32,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C13",
+      "stage": "P1",
+      "description": "Greeting only",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "Thanks for asking!"
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [],
+        "ignored": [
+          {
+            "text": "Thanks for asking!",
+            "start": 0,
+            "end": 18
+          }
+        ],
+        "missing_fact_ids": [],
+        "flags": [
+          "no_claims"
+        ]
+      }
+    },
+    {
+      "id": "C14",
+      "stage": "P1",
+      "description": "Conflicting source passages",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned. The return window is 60 days from delivery.",
+        "answer": "The return window is 30 days from delivery."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 30 days from delivery.",
+            "start": 0,
+            "end": 43,
+            "verdict": "needs_review",
+            "evidence": [
+              {
+                "text": "The return window is 30 days from delivery.",
+                "start": 0,
+                "end": 43
+              },
+              {
+                "text": "The return window is 60 days from delivery.",
+                "start": 136,
+                "end": 179
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C15",
+      "stage": "P1",
+      "description": "Changed time anchor with no purchase date rule",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 30 days from purchase."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 30 days from purchase.",
+            "start": 0,
+            "end": 43,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C16",
+      "stage": "P1",
+      "description": "Reversed eligibility",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "Gift cards can be returned."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "Gift cards can be returned.",
+            "start": 0,
+            "end": 27,
+            "verdict": "contradicted",
+            "evidence": [
+              {
+                "text": "Gift cards cannot be returned.",
+                "start": 105,
+                "end": 135
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C17",
+      "stage": "P1",
+      "description": "Unsupported billing unit",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "Return shipping costs $5 per item."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "Return shipping costs $5 per item.",
+            "start": 0,
+            "end": 34,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C18",
+      "stage": "P1",
+      "description": "A universal promise has a counterexample",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "All items can be returned."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "All items can be returned.",
+            "start": 0,
+            "end": 26,
+            "verdict": "contradicted",
+            "evidence": [
+              {
+                "text": "Gift cards cannot be returned.",
+                "start": 105,
+                "end": 135
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C19",
+      "stage": "P1",
+      "description": "Approved equivalent expression",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "You need a receipt for returns.",
+        "required_facts": [
+          {
+            "id": "receipt",
+            "text": "A receipt is required for returns.",
+            "start": 44,
+            "end": 78
+          }
+        ]
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "You need a receipt for returns.",
+            "start": 0,
+            "end": 31,
+            "verdict": "supported",
+            "evidence": [
+              {
+                "text": "A receipt is required for returns.",
+                "start": 44,
+                "end": 78
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C20",
+      "stage": "P1",
+      "description": "Unresolved plan",
+      "input": {
+        "reference": "Standard returns cost $5. Premium returns cost $0.",
+        "answer": "Returns cost $5."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "Returns cost $5.",
+            "start": 0,
+            "end": 16,
+            "verdict": "needs_review",
+            "evidence": [
+              {
+                "text": "Standard returns cost $5.",
+                "start": 0,
+                "end": 25
+              },
+              {
+                "text": "Premium returns cost $0.",
+                "start": 26,
+                "end": 50
+              }
+            ]
+          }
+        ],
+        "ignored": [],
+        "missing_fact_ids": [],
+        "flags": []
+      }
+    },
+    {
+      "id": "C21",
+      "stage": "P0",
+      "description": "The same answer must follow a different reference",
+      "input": {
+        "reference": "The return window is 60 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "The return window is 60 days from delivery."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "The return window is 60 days from delivery.",
+            "start": 0,
+            "end": 43,
+            "verdict": "supported",
+            "evidence": [
+              {
+                "text": "The return window is 60 days from delivery.",
+                "start": 0,
+                "end": 43
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "C22",
+      "stage": "P0",
+      "description": "Negation must not pass",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "A receipt is not required for returns."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "A receipt is not required for returns.",
+            "start": 0,
+            "end": 38,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "C23",
+      "stage": "P0",
+      "description": "Different price with near-identical wording",
+      "input": {
+        "reference": "The return window is 30 days from delivery. A receipt is required for returns. Return shipping costs $5. Gift cards cannot be returned.",
+        "answer": "Return shipping costs $50."
+      },
+      "expected": {
+        "exit_code": 0,
+        "claims": [
+          {
+            "text": "Return shipping costs $50.",
+            "start": 0,
+            "end": 26,
+            "verdict": "not_supported",
+            "evidence": []
+          }
+        ]
+      }
+    }
+  ]
+}

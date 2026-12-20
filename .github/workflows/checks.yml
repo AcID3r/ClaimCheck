@@ -1,0 +1,25 @@
+name: Checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-ops.txt
+      - run: python -m unittest discover -s tests
+      - run: python evaluate.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --ignore-scripts linkedom@0.18.13 playwright-core@1.56.1
+      - run: python ui_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewer-screenshots
+          path: documents/*.png
+          if-no-files-found: error

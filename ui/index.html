@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft review · ClaimCheck</title>
+<link rel="stylesheet" href="/ui/review.css">
+<script defer src="/ui/review.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#4e50db" d="M2 5 17 0l15 5v13q0 11-15 18Q2 29 2 18Z"/><path d="m9 17 5.5 5.5L25 12" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>ClaimCheck</div>
+<nav><button id="review" aria-current="page"><i data-icon="layers"></i>Review</button><button id="activity"><i data-icon="clock"></i>Activity</button></nav>
+<div class="account"><span id="workspace">Local workspace</span><button id="settings" aria-label="Connection settings" title="Connection settings"><i data-icon="settings"></i></button><span class="avatar" aria-label="Reviewer">R</span></div>
+</div></header>
+<main class="wrap">
+<div class="titlebar"><div><div class="title"><h1>Draft review</h1><span id="state" role="status"></span></div>
+<p id="summary" aria-live="polite">Connecting to the review workspace…</p></div>
+<div class="actions"><button class="select" id="custom" hidden><i data-icon="file"></i><span>Try your policy</span></button><label class="select" id="sampleBox" hidden><i data-icon="book"></i><span>Examples</span><i data-icon="down"></i>
+<select id="example" aria-label="Load an example"><option value="">Choose example</option><option value="mixed">Mixed claims</option><option value="good">Supported answer</option><option value="missing">Missing receipt</option><option value="review">Shared condition</option><option value="empty">Greeting only</option></select></label>
+<button class="primary" id="check"><i data-icon="scan"></i><span>Check draft</span></button></div></div>
+<div class="grid">
+<div class="column">
+<section class="panel editor">
+<div class="heading"><h2><i data-icon="edit"></i>Draft answer</h2><button class="simple" id="edit"><i data-icon="pencil"></i>Edit</button></div>
+<div id="preview" aria-label="Highlighted draft"></div>
+<textarea id="answer" aria-label="Draft answer" hidden placeholder="Enter an answer to check against the policy…"></textarea>
+<div class="foot"><span id="count"></span><span class="spacer"></span><button class="simple" id="copy"><i data-icon="copy"></i><span>Copy draft</span></button></div>
+</section>
+<section class="panel reference">
+<div class="heading"><h2><i data-icon="file"></i>Reference policy</h2><button id="refresh" class="icon" title="Refresh policy" aria-label="Refresh policy"><i data-icon="refresh"></i></button></div>
+<div class="policybar"><span id="policyName"></span><span id="version"></span><span class="spacer"></span><label class="select small"><span id="listName">No checklist</span><i data-icon="down"></i><select id="checklist" aria-label="Required facts checklist"></select></label></div>
+<ol id="passages"></ol>
+</section></div>
+<section class="panel findings">
+<div class="heading"><h2><i data-icon="layers"></i>Findings <span id="total"></span></h2><div class="filters"><button aria-pressed="true" id="all">All</button><button aria-pressed="false" id="issues">Needs attention</button></div></div>
+<div id="results" aria-live="polite"></div>
+</section></div>
+<footer><span id="runId"></span><button class="simple" id="export" hidden>Download result (.json)</button><span>Review the final reply before sending.</span></footer>
+</main>
+<dialog id="trial" aria-labelledby="trialTitle">
+<form id="trialForm">
+<div class="heading"><h2 id="trialTitle">Try your own policy</h2><button type="button" class="icon" data-close aria-label="Close"><i data-icon="close"></i></button></div>
+<p>Paste English text or load UTF-8 files. This check runs on your computer. Use non-sensitive text.</p>
+<div class="inputTitle"><label for="referenceText">Reference policy</label><button class="simple" type="button" id="loadPolicy">Load .txt</button></div>
+<input type="file" accept=".txt,text/plain" id="policyFile" hidden>
+<textarea id="referenceText" required rows="5" placeholder="Example: Delivery costs $8. A signature is required." spellcheck="false"></textarea>
+<div class="inputTitle"><label for="draftText">Draft answer</label><button class="simple" type="button" id="loadDraft">Load .txt</button></div>
+<input type="file" accept=".txt,text/plain" id="draftFile" hidden>
+<textarea id="draftText" required rows="3" placeholder="Example: Delivery costs $10. We deliver on Sundays." spellcheck="false"></textarea>
+<div class="inputTitle"><label for="profile">Matching mode</label>
+<select id="profile"><option value="extended">Extended</option><option value="core">Core</option></select></div>
+<p id="modeHint">Extended checks exact wording and recognizes some English conflicts. Paraphrases may need review.</p>
+<button class="simple" type="button" id="chooseFacts" aria-expanded="false">Choose required statements (optional)</button>
+<div id="choices" hidden></div>
+<p id="trialError" role="alert"></p>
+<div class="buttons"><button type="button" id="clearInputs">Clear</button><button class="primary" id="applyPolicy"><i data-icon="scan"></i>Check my draft</button></div>
+</form></dialog>
+<dialog id="connect"><form id="login"><h2>Connect to ClaimCheck</h2><p>Use local credentials. Tokens stay in this tab’s memory.</p>
+<label>Policy ID<input id="policy" required value="returns" autocomplete="off"></label>
+<label>Agent token<input type="password" id="agent" autocomplete="off" required></label>
+<label>Reviewer token (optional)<input type="password" id="reviewer" autocomplete="off"></label>
+<div class="buttons"><button type="button" data-close>Cancel</button><button class="primary">Connect</button></div></form></dialog>
+<dialog id="feedback"><form id="correction"><h2>Review this finding</h2><p id="subject"></p>
+<label>Assessment<select id="label"><option value="correct">Correct</option><option value="incorrect">Incorrect</option><option value="unclear">Unclear</option></select></label>
+<label>Explanation<select id="explanation"></select></label>
+<p>Feedback is attached to the original check. It will not change the policy.</p><p id="feedbackError" role="alert"></p>
+<div class="buttons"><button type="button" data-close>Cancel</button><button id="save" class="primary">Save feedback</button></div></form></dialog>
+<dialog id="history"><div class="heading"><h2>Session activity</h2><button class="icon" aria-label="Close" data-close><i data-icon="close"></i></button></div>
+<p>Checks and feedback from this tab. Draft text is excluded.</p><ol id="log"></ol></dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>

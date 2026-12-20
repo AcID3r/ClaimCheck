@@ -1,0 +1,64 @@
+{
+  "hardware": {
+    "os": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.3",
+    "cpu": "Intel(R) Core(TM) i9-14900HX",
+    "logical_cpus": 32,
+    "physical_cores": 24,
+    "ram_gib": 31.6
+  },
+  "source": {
+    "api.py": "2929bd574df82f2435c18dd633d5704d25a390ec26f1edfdc69b19ca3bdea321",
+    "claimcheck.py": "993691223108f42e2bb7f118480672020ec856ed12828a1bb4484b014e6aad12",
+    "policy_rules.py": "d3d4c0b037a079ae79252644d46350c08fa5ea11b7e42c7a814e2c8344aa8b17",
+    "revisions.py": "cbcceaaaef7d4255e16808f57f8ad9b5303006e08bcac822aa8bd41fe280f009",
+    "monitoring.py": "166d5148cccc8aff692db4742d303980c76b79f153c2df5f084b1bfeb41ebabc",
+    "service_store.py": "9709ce3785cd77954656c3106709b2a886aa26991769da7853bc528558de636a",
+    "load_check.py": "ac3b034bf1aede46f773e950221d3ff7e890f5c67e2e47890a43cf2794728c7f",
+    "api_demo.py": "ccdf0d4f1771f417a23757e91e49b16262c03d322b54588570bb4152f65c6eef",
+    "requirements-api.txt": "7c4ac8494b49093fc3742eed77116591616fd967ecc72cc8c45f62bad3df998f"
+  },
+  "build": "8a4ced4578238fcc62ae5ee72db535ffa48f2d02619be203f1fbb18f6999cbab",
+  "requests_per_second": 10,
+  "duration_s": 900,
+  "policy_chars": 10000,
+  "answer_chars": 1000,
+  "started_utc": "2026-12-20T18:51:37.133153+00:00",
+  "elapsed_s": 900.007,
+  "scheduled": 9000,
+  "attempts": 9000,
+  "counts": {
+    "complete": 9000
+  },
+  "latency": {
+    "p50_ms": 22.123,
+    "p95_ms": 27.837,
+    "p99_ms": 33.584,
+    "p100_ms": 50.639
+  },
+  "start_lag": {
+    "p50_ms": 9.076,
+    "p95_ms": 21.649,
+    "p99_ms": 24.264,
+    "p100_ms": 29.044
+  },
+  "peak_in_flight": 1,
+  "cpu_seconds": 167.844,
+  "peak_process_cpu_percent_one_core": 34.4,
+  "peak_rss_mib": 64.82,
+  "finished_utc": "2026-12-20T19:06:37.280846+00:00",
+  "service": {
+    "started": "2026-12-20T18:51:37.034257+00:00",
+    "month": "2026-12",
+    "valid": 9000,
+    "completed": 9000,
+    "timeouts": 0,
+    "failures": 0,
+    "availability": 1.0,
+    "window_valid": 3000,
+    "window_failures": 0,
+    "alert": false
+  },
+  "db_bytes": 37646336,
+  "unchanged_sources": true
+}

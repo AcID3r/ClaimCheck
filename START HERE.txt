@@ -1,0 +1,46 @@
+ClaimCheck
+Review a draft against your own policy
+
+1. Extract the entire ZIP. You need Python 3.11 or later and a modern browser.
+2. On Windows, double-click Start ClaimCheck.cmd.
+   On macOS or Linux, open a terminal in this folder and run
+   python3 -B -m review_demo --port 0 --open
+3. The browser opens a worked example. If needed, open the local address
+   printed by the terminal. Leave the terminal running while testing.
+4. Choose Try your policy. Paste the policy and draft, or load UTF-8 .txt
+   files. For the best results use short English sentences with punctuation.
+5. Optionally choose required statements, then select Check my draft.
+   Click any finding to see its evidence. Edit and recheck as often as needed.
+   Download result (.json) saves the current report, including excerpts.
+6. Stop the local server with Ctrl+C. No account, API key, network service
+   or package installation is needed. Reloading starts a separate session.
+
+Quick independent test
+
+Policy
+Delivery costs $8. A signature is required.
+
+Draft
+Delivery costs $10. We deliver on Sundays.
+
+In Extended mode, expect a contradicted fee and an unsupported Sunday promise.
+Select the signature statement as required to see a missing disclosure.
+Replace the draft with both original policy sentences to get Checked.
+
+How it works
+
+Core compares whole statements after whitespace and final-period normalization.
+Extended adds limited English rules for conflicts, conditions, exclusions and
+obligations. It does not establish real-world truth. Unfamiliar paraphrases
+can be missed. Review ambiguous or high-impact decisions yourself.
+Use non-sensitive examples. The local trial keeps session data in memory and
+never sends a reply. Downloaded JSON remains on your computer.
+
+Developer commands from this folder
+
+python -m claimcheck demo
+python -m claimcheck check policy.txt answer.txt
+python -m unittest discover -s tests
+
+Use python3 where needed. See README.md for the implementation, verification
+and optional authenticated service.
